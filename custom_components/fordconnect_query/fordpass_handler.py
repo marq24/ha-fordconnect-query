@@ -7,7 +7,7 @@ from re import sub
 from typing import Final, Iterable
 
 from homeassistant.const import UnitOfLength, UnitOfTemperature, UnitOfPressure
-from homeassistant.util import dt
+from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_system import UnitSystem
 
 from .const_shared import (
@@ -296,8 +296,20 @@ class FordpassDataHandler:
                     if "vehicleWheel" in a_tire:
                         attrs[FordpassDataHandler.to_camel(a_tire["vehicleWheel"])] = get_value_str(a_val, units, digits)
                         a_placard_val = a_tire.get("wheelPlacardFront", a_tire.get("wheelPlacardRear", MY_UNSUPPORTED))
-                        if a_placard_val is not None and a_placard_val != MY_UNSUPPORTED and isinstance(a_placard_val, Number):
-                            attrs[f"{FordpassDataHandler.to_camel(a_tire['vehicleWheel'])}_placard_max"] = get_value_str(a_placard_val, units, digits)
+                        if a_placard_val is not None and a_placard_val != MY_UNSUPPORTED:
+                            if isinstance(a_placard_val, Number):
+                                attrs[f"{FordpassDataHandler.to_camel(a_tire['vehicleWheel'])}_placard"] = get_value_str(a_placard_val, units, digits)
+                            else:
+                                str_a_placard_val = str(a_placard_val).strip()
+                                do_fallback = True
+                                if '/' in str_a_placard_val:
+                                    vals_list = str_a_placard_val.split('/')
+                                    if len(vals_list) == 2:
+                                        attrs[f"{FordpassDataHandler.to_camel(a_tire['vehicleWheel'])}_placard"] = f"{get_value_str(float(vals_list[0]), units, digits)}/{get_value_str(float(vals_list[1]), units, digits)}"
+                                        do_fallback = False
+
+                                if do_fallback:
+                                    attrs[f"{FordpassDataHandler.to_camel(a_tire['vehicleWheel'])}_placard"] = str_a_placard_val
 
         if "tirePressureStatus" in data_metrics:
             for a_tire in data_metrics["tirePressureStatus"]:
@@ -620,7 +632,7 @@ class FordpassDataHandler:
 
     # LAST_REFRESH state
     def get_last_refresh_state(data, prev_state=None):
-        return dt.as_local(dt.parse_datetime(data.get(ROOT_UPDTIME, "1970-01-01T00:00:00.000Z")))
+        return dt_util.as_local(dt_util.parse_datetime(data.get(ROOT_UPDTIME, "1970-01-01T00:00:00.000Z")))
 
 
     # ELVEH state + attributes
@@ -711,48 +723,42 @@ class FordpassDataHandler:
                         entryName = FordpassDataHandler.to_camel(key.split(":custom:xev-")[1])
                         attrs[entryName] = data_metrics.get("customMetrics", {}).get(key, {}).get("value")
 
-        if xev_next_departure_time_schedule_id is not None: #and xev_next_departure_time_location_id is not None:
-            # IF there is a 'schedule_id' defined, then we set the attribute, in order to make the processing
-            # of this data a bit easier - since you must not check for existence of both id's all the time
-            attrs["nextScheduledDepartureTime"] = MY_UNDEFINED
-            xev_departure_locations = data_metrics.get("configurations", {}).get("xevDepartureSchedulesSetting",{}).get("value", {}).get("departureLocations", {})
-            for a_depart_location in xev_departure_locations:
-                if "departureSchedules" in a_depart_location and (
-                        len(xev_departure_locations) == 1 or
-                        a_depart_location.get("locationId", None) == xev_next_departure_time_location_id
-                ) :
-                    for a_schedule in a_depart_location["departureSchedules"]:
-                        if str(a_schedule.get("scheduleId", None)) == str(xev_next_departure_time_schedule_id):
-                            if a_schedule.get("scheduleStatus", "OFF").upper() == "ON":
-                                a_schedule_obj = a_schedule.get("schedule", {})
-                                if len(a_schedule_obj) > 0:
-                                    #_LOGGER.debug(f"A schedule object: {a_schedule_obj}")
-                                    time_obj = a_schedule_obj.get("weeklySchedule", {})
-                                    day_of_week = time_obj.get("dayOfWeek", MY_UNSUPPORTED).upper()
-                                    time_of_day = time_obj.get("timeOfDay", MY_UNSUPPORTED)
-                                    tz = a_schedule_obj.get("timeZone", MY_UNSUPPORTED)
+        # handling of possible existing DepartureSchedulesSetting... [find the next departure time for the vehicle]
+        # either by the 'xev_next_departure_time_schedule_id' and 'xev_next_departure_time_location_id'
+        # OR by simply fetching the "next" enabled scheduled from "now"...
+        departure_schedules_setting_obj = data_metrics.get("configurations", {}).get("xevDepartureSchedulesSetting", {}).get("value", {})
+        if departure_schedules_setting_obj.get("departureScheduleFeatureStatus", "OFF").upper() == "ON":
+            xev_departure_locations = departure_schedules_setting_obj.get("departureLocations", {})
+            if len(xev_departure_locations) > 0:
+                attrs["nextScheduledDepartureTime"] = MY_UNDEFINED
 
-                                    if "LOCAL_TIME" == tz:
-                                        if day_of_week in DAYS_MAP and time_of_day != MY_UNSUPPORTED:
-                                            # Get the current date and time in local timezone
-                                            now = datetime.now()
+                # we are either in the situation, that the backend provides a xev_next_departure_time_schedule_id
+                # and a optional xev_next_departure_time_location_id
+                if xev_next_departure_time_schedule_id is not None: #and xev_next_departure_time_location_id is not None:
+                    # IF there is a 'schedule_id' defined, then we set the attribute, in order to make the processing
+                    # of this data a bit easier - since you must not check for existence of both id's all the time
+                    for a_depart_location in xev_departure_locations:
+                        if "departureSchedules" in a_depart_location and (
+                                len(xev_departure_locations) == 1 or
+                                a_depart_location.get("locationId", None) == xev_next_departure_time_location_id
+                        ):
+                            for a_schedule in a_depart_location["departureSchedules"]:
+                                if str(a_schedule.get("scheduleId", None)) == str(xev_next_departure_time_schedule_id):
+                                    next_departure_datetime = FordpassDataHandler._get_next_departure_time_for_schedule(a_schedule)
+                                    if next_departure_datetime is not None:
+                                        if isinstance(next_departure_datetime, datetime):
+                                            attrs["nextScheduledDepartureTime"] = next_departure_datetime
+                                        break
+                else:
+                    # or we simply fetch the NEXT enabled one...
+                    departures = []
+                    for a_depart_location in xev_departure_locations:
+                        for a_schedule in a_depart_location["departureSchedules"]:
+                            next_departure_datetime = FordpassDataHandler._get_next_departure_time_for_schedule(a_schedule)
+                            if next_departure_datetime is not None and isinstance(next_departure_datetime, datetime):
+                                departures.append(next_departure_datetime)
 
-                                            # Get the weekday number for the specified day
-                                            target_weekday = DAYS_MAP[day_of_week]
-                                            target_time = datetime.strptime(time_of_day, "%H:%M").time()
-
-                                            # Calculate days until the next target day
-                                            days_until = (target_weekday - now.weekday() + 7) % 7
-                                            if days_until == 0 and now.time() >= target_time:
-                                                days_until = 7  # If today is Friday but the time is past, go to next week
-
-                                            # Calculate the next date
-                                            next_date = now + timedelta(days=days_until)
-
-                                            # Set the target time
-                                            attrs["nextScheduledDepartureTime"] = next_date.replace(hour=target_time.hour, minute=target_time.minute, second=0, microsecond=0)
-
-                                    break
+                    attrs["nextScheduledDepartureTime"] = min(departures, default=MY_UNDEFINED) if len(departures) > 0 else MY_UNDEFINED
 
         data_events = FordpassDataHandler.get_events(data)
         if "customEvents" in data_events:
@@ -764,7 +770,7 @@ class FordpassDataHandler:
                 if "outside_air_ambient_temperature" in tripData and isinstance(tripData["outside_air_ambient_temperature"], Number):
                     attrs["tripOutsideAirAmbientTemp"] = FordpassDataHandler.localize_temperature(tripData["outside_air_ambient_temperature"], units)
                 if "trip_duration" in tripData:
-                    attrs["tripDuration"] = str(dt.parse_duration(str(tripData["trip_duration"])))
+                    attrs["tripDuration"] = str(dt_util.parse_duration(str(tripData["trip_duration"])))
                 if "cabin_temperature" in tripData and isinstance(tripData["cabin_temperature"], Number):
                     attrs["tripCabinTemp"] = FordpassDataHandler.localize_temperature(tripData["cabin_temperature"], units)
                 if "energy_consumed" in tripData and isinstance(tripData["energy_consumed"], Number):
@@ -779,6 +785,31 @@ class FordpassDataHandler:
                         attrs["tripEfficiency"] = attrs["tripDistanceTraveled"] / attrs["tripEnergyConsumed"]
         return attrs
 
+    def _get_next_departure_time_for_schedule(a_schedule: dict):
+        if a_schedule.get("scheduleStatus", "OFF").upper() == "ON":
+            a_schedule_obj = a_schedule.get("schedule", {})
+            if len(a_schedule_obj) > 0:
+                time_obj = a_schedule_obj.get("weeklySchedule", {})
+                day_of_week = time_obj.get("dayOfWeek", MY_UNSUPPORTED).upper()
+                time_of_day = time_obj.get("timeOfDay", MY_UNSUPPORTED)
+                tz = a_schedule_obj.get("timeZone", MY_UNSUPPORTED)
+
+                if "LOCAL_TIME" == tz:
+                    if day_of_week in DAYS_MAP and time_of_day != MY_UNSUPPORTED:
+                        return FordpassDataHandler._next_weekly_departure(day_of_week, time_of_day)
+
+                # we must be able to distinguish between a schedule that is OFF and a schedule that is ON
+                # but has no LOCAL_TIME timezone defined
+                return "NO-LOCAL_TIME-TZ"
+
+        return None
+
+    def _next_weekly_departure(day_of_week: str, time_of_day: str) -> datetime:
+        """Return the next local occurrence of a weekly departure."""
+        now = dt_util.now()
+        target = datetime.strptime(time_of_day, "%H:%M").time()
+        departure = now.replace(hour=target.hour, minute=target.minute, second=0, microsecond=0) + timedelta(days=(DAYS_MAP[day_of_week] - now.weekday()) % 7)
+        return departure if departure > now else departure + timedelta(days=7)
 
     # AUTO_UPDATE state + on/off
     def get_auto_updates_state(data, prev_state):
@@ -933,9 +964,9 @@ class FordpassDataHandler:
             attrs["chargingkW"] = charging_kw
 
         if "xevBatteryTimeToFullCharge" in data_metrics:
-            cs_update_time = dt.parse_datetime(data_metrics.get("xevBatteryTimeToFullCharge", {}).get("updateTime", 0))
+            cs_update_time = dt_util.parse_datetime(data_metrics.get("xevBatteryTimeToFullCharge", {}).get("updateTime", 0))
             cs_est_end_time = cs_update_time + timedelta(minutes=data_metrics.get("xevBatteryTimeToFullCharge", {}).get("value", 0))
-            attrs["estimatedEndTime"] = dt.as_local(cs_est_end_time)
+            attrs["estimatedEndTime"] = dt_util.as_local(cs_est_end_time)
 
         if "customMetrics" in data_metrics:
             for key in data_metrics.get("customMetrics", {}):
@@ -1319,7 +1350,7 @@ class FordpassDataHandler:
             for dataStr in trip_data_str:
                 tripData = json.loads(dataStr)
                 if "trip_duration" in tripData and isinstance(tripData["trip_duration"], Number):
-                    attrs["tripDuration"] = str(dt.parse_duration(str(tripData["trip_duration"])))
+                    attrs["tripDuration"] = str(dt_util.parse_duration(str(tripData["trip_duration"])))
                 if "distance_traveled" in tripData and isinstance(tripData["distance_traveled"], Number):
                     attrs["tripDistanceTraveled"] = FordpassDataHandler.localize_distance(tripData["distance_traveled"], units)
                 if "cabin_temperature" in tripData and isinstance(tripData["cabin_temperature"], Number):
@@ -1877,7 +1908,7 @@ class FordpassDataHandler:
         if update_time is None:
             return None
         try:
-            return dt.as_local(dt.parse_datetime(update_time))
+            return dt_util.as_local(dt_util.parse_datetime(update_time))
         except BaseException as ex:
             _LOGGER.debug(f"get_last_firmware_update_state(): could not parse datetime: '{update_time}', error: {ex}")
             return None
@@ -1921,7 +1952,7 @@ class FordpassDataHandler:
                 elif isinstance(val, str):
                     if val is not None and val != MY_UNDEFINED:
                         try:
-                            return dt.as_local(dt.parse_datetime(val))
+                            return dt_util.as_local(dt_util.parse_datetime(val))
                         except BaseException as ex:
                             _LOGGER.debug(f"get_departure_schedules_state(): could not parse datetime: '{val}', error: {ex}")
         return None
@@ -1974,52 +2005,53 @@ class FordpassDataHandler:
             day_schedules = []
             entries_for_day = source_entries.get(day, [])
 
-            for entry, loc_id in entries_for_day:
-                time_str = entry.get("schedule", {}).get("weeklySchedule", {}).get("timeOfDay", "00:00")
-                h, m = map(int, time_str.split(":"))
+            if len(entries_for_day) > 0:
+                for entry, loc_id in entries_for_day:
+                    time_str = entry.get("schedule", {}).get("weeklySchedule", {}).get("timeOfDay", "00:00")
+                    h, m = map(int, time_str.split(":"))
 
-                if h == 0 and m == 0:
-                    h = 24
+                    if h == 0 and m == 0:
+                        h = 24
 
-                if entry.get("scheduleStatus", "OFF").upper() == "ON":
-                    schedule_item = {
-                        "locationId": loc_id,
-                        "preconditionTemperature": entry.get("oemData", {}).get("chrg_go_t_prcond_d_stat", {}).get("stringValue", "OFF").upper(),
-                        "scheduleId": 0, # just as placeholder - the value will be set in Step 2
-                        "scheduleStatus": "ON",
-                        "timeOfDay": {
-                            "hours": h,
-                            "minutes": m
+                    if entry.get("scheduleStatus", "OFF").upper() == "ON":
+                        schedule_item = {
+                            "locationId": loc_id,
+                            "preconditionTemperature": entry.get("oemData", {}).get("chrg_go_t_prcond_d_stat", {}).get("stringValue", "OFF").upper(),
+                            "scheduleId": 0, # just as placeholder - the value will be set in Step 2
+                            "scheduleStatus": "ON",
+                            "timeOfDay": {
+                                "hours": h,
+                                "minutes": m
+                            }
                         }
-                    }
-                    # make sure that all schedules have max 2 entries
-                    if len(day_schedules) < 2:
-                        day_schedules.append(schedule_item)
-                    else:
-                        _LOGGER.debug(f"_convert_departure_schedules_setting(): skipping {day} (cause already two active exists) - {day_schedules}")
+                        # make sure that all schedules have max 2 entries
+                        if len(day_schedules) < 2:
+                            day_schedules.append(schedule_item)
+                        else:
+                            _LOGGER.debug(f"_convert_departure_schedules_setting(): skipping {day} (cause already two active exists) - {day_schedules}")
 
-            # make sure that all schedules have min 2 entries-
-            while len(day_schedules) < 2:
-                day_schedules.append(
-                    {
-                        "locationId": loc_id,
-                        "preconditionTemperature": "OFF",
-                        "scheduleId": 0, # just as placeholder - the value will be set in Step 2
-                        "scheduleStatus": "OFF",
-                        "timeOfDay": {"hours": 24, "minutes": 0}
-                    }
-                )
+                # make sure that all schedules have min 2 entries-
+                while len(day_schedules) < 2:
+                    day_schedules.append(
+                        {
+                            "locationId": loc_id,
+                            "preconditionTemperature": "OFF",
+                            "scheduleId": 0, # just as placeholder - the value will be set in Step 2
+                            "scheduleStatus": "OFF",
+                            "timeOfDay": {"hours": 24, "minutes": 0}
+                        }
+                    )
 
-            # Rule: Sort by state (ON first), then by time
-            day_schedules.sort(key=lambda x: (
-                x["scheduleStatus"] != "ON",
-                x["timeOfDay"]["hours"] * 60 + x["timeOfDay"]["minutes"]
-            ))
+                # Rule: Sort by state (ON first), then by time
+                day_schedules.sort(key=lambda x: (
+                    x["scheduleStatus"] != "ON",
+                    x["timeOfDay"]["hours"] * 60 + x["timeOfDay"]["minutes"]
+                ))
 
-            departure_schedules_list.append({
-                "dayOfWeek": day,
-                "schedules": day_schedules
-            })
+                departure_schedules_list.append({
+                    "dayOfWeek": day,
+                    "schedules": day_schedules
+                })
 
         # Step 2: Global ID numbering at the end of all other processes...
         global_id_counter = 1

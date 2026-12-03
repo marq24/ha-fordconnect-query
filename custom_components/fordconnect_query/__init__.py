@@ -254,6 +254,7 @@ class FordConQDataCoordinator(DataUpdateCoordinator):
         self._supports_GUARD_MODE = None
         self._supports_REMOTE_START = None
         self._supports_REMOTE_LOCK = None
+        self._supports_DEPARTURE_TIMES = None
         self._supports_ZONE_LIGHTING = None
         self._supports_ALARM = None
         self._supports_GEARLEVERPOSITION = None
@@ -335,6 +336,7 @@ class FordConQDataCoordinator(DataUpdateCoordinator):
                      #Tag.DOOR_UNLOCK,
                      Tag.GEARLEVERPOSITION,
                      Tag.AUTO_UPDATES,
+                     Tag.DEPARTURE_TIMES, Tag.DEPARTURE_SCHEDULES,
                      Tag.HAF_SHORT, Tag.HAF_DEFAULT, Tag.HAF_LONG]:
             # just handling the unpleasant fact that for 'Tag.REMOTE_START_STATUS' and 'Tag.REMOTE_START' we just
             # share the same 'support_ATTR_NAME'...
@@ -344,6 +346,8 @@ class FordConQDataCoordinator(DataUpdateCoordinator):
                 support_ATTR_NAME = f"_supports_HAF"
             #elif a_tag in [Tag.DOOR_UNLOCK, Tag.DOOR_LOCK]:
             #    support_ATTR_NAME = f"_supports_REMOTE_LOCK"
+            elif a_tag in [Tag.DEPARTURE_TIMES, Tag.DEPARTURE_SCHEDULES]:
+                support_ATTR_NAME = f"_supports_DEPARTURE_TIMES"
             else:
                 support_ATTR_NAME = f"_supports_{a_tag.name}"
 
@@ -395,6 +399,11 @@ class FordConQDataCoordinator(DataUpdateCoordinator):
             if ROOT_METRICS in self.data:
                 self._supports_AUTO_UPDATES = Tag.AUTO_UPDATES.get_state(self.data) != MY_UNSUPPORTED
                 _LOGGER.debug(f"{self.vli}AutoUpdates supported: {self._supports_AUTO_UPDATES}")
+
+                # Quite a Hack - but I am young and need the money...
+                departure_schedules_setting_obj = FordpassDataHandler.get_metrics_dict(self.data, "configurations").get("xevDepartureSchedulesSetting", {}).get("value", {})
+                self._supports_DEPARTURE_TIMES = len(departure_schedules_setting_obj) > 0
+                _LOGGER.debug(f"{self.vli}DepartureTimes supported: {self._supports_DEPARTURE_TIMES}")
         else:
             _LOGGER.warning(f"{self.vli}DATA is NONE!!! - {self.data}")
 
