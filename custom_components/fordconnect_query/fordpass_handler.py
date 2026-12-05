@@ -1029,8 +1029,13 @@ class FordpassDataHandler:
             return None
         attrs = {}
 
+        plug_status = data_metrics.get("xevPlugChargerStatus", {})
+        attrs["PlugStatusUpdateTime"] = plug_status.get("updateTime")
+
         if "xevChargeStationCommunicationStatus" in data_metrics:
-            attrs["ChargingStationStatus"] = data_metrics.get("xevChargeStationCommunicationStatus", {}).get("value", MY_UNSUPPORTED)
+            station_status = data_metrics.get("xevChargeStationCommunicationStatus", {})
+            attrs["ChargingStationStatus"] = station_status.get("value", MY_UNSUPPORTED)
+            attrs["ChargingStationUpdateTime"] = station_status.get("updateTime")
 
         if "xevChargeStationPowerType" in data_metrics:
             attrs["ChargingType"] = data_metrics.get("xevChargeStationPowerType", {}).get("value", MY_UNSUPPORTED)
