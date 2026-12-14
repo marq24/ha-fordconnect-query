@@ -174,9 +174,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry):
 async def async_update_options(hass, config_entry):
     _LOGGER.debug(f"async_update_options() called for entry: {config_entry.entry_id}")
     # the pressure unit is our only default...
-    options = {
-        CONF_PRESSURE_UNIT: config_entry.data.get(CONF_PRESSURE_UNIT, DEFAULT_PRESSURE_UNIT),
-    }
+    options = {CONF_PRESSURE_UNIT: config_entry.data.get(CONF_PRESSURE_UNIT, DEFAULT_PRESSURE_UNIT)}
     hass.config_entries.async_update_entry(config_entry, options=options)
 
 
@@ -250,19 +248,53 @@ class FordConQDataCoordinator(DataUpdateCoordinator):
         if self._log_to_filesystem:
             self._storage_path = Path(hass.config.config_dir).joinpath(STORAGE_DIR)
 
-        # different supporting booleans - probably none of them will be usefull in FordConnect?!
-        self._supports_GUARD_MODE = None
-        self._supports_REMOTE_START = None
-        self._supports_REMOTE_LOCK = None
-        self._supports_DEPARTURE_TIMES = None
-        self._supports_ZONE_LIGHTING = None
-        self._supports_ALARM = None
-        self._supports_GEARLEVERPOSITION = None
-        self._supports_AUTO_UPDATES = None
-        self._supports_HAF = None
         self._supports_REMOTE_CLIMATE_CONTROL = None
         self._supports_HEATED_STEERING_WHEEL = None
         self._supports_HEATED_HEATED_SEAT_MODE = None
+        # different supporting booleans - probably none of them will be usefull in FordConnect?!
+        # self._supports_GUARD_MODE = None
+        # self._supports_REMOTE_START = None
+        # self._supports_REMOTE_LOCK = None
+        # self._supports_DEPARTURE_TIMES = None
+        # self._supports_ZONE_LIGHTING = None
+        # self._supports_ALARM = None
+        # self._supports_GEARLEVERPOSITION = None
+        # self._supports_AUTO_UPDATES = None
+        # self._supports_HAF = None
+        feature_tags = {
+            "GUARD_MODE": [Tag.GUARD_MODE],
+            "REMOTE_LOCK": [Tag.DOOR_LOCK, Tag.DOOR_UNLOCK],
+            "REMOTE_START": [
+                Tag.REMOTE_START_STATUS,
+                Tag.REMOTE_START_COUNTDOWN,
+                Tag.REMOTE_START,
+                Tag.EXTEND_REMOTE_START,
+            ],
+            "TRAILER_LIGHT_CHECK": [
+                Tag.TRAILER_LIGHT_CHECK,
+                Tag.TRAILER_LIGHT_CHECK_ON,
+                Tag.TRAILER_LIGHT_CHECK_OFF,
+            ],
+            "DEPARTURE_TIMES": [Tag.DEPARTURE_TIMES, Tag.DEPARTURE_SCHEDULES],
+            "ZONE_LIGHTING": [Tag.ZONE_LIGHTING],
+            "PRO_POWER": [
+                Tag.PRO_POWER,
+                Tag.PRO_POWER_BED_OUTLET_A,
+                Tag.PRO_POWER_BED_OUTLET_B,
+                Tag.PRO_POWER_CABIN_FRUNK_OUTLETS,
+                Tag.PRO_POWER_REFRESH,
+            ],
+            "ALARM": [Tag.ALARM],
+            "GEARLEVERPOSITION": [Tag.GEARLEVERPOSITION],
+            "AUTO_UPDATES": [Tag.AUTO_UPDATES],
+            "HAF": [Tag.HAF_SHORT, Tag.HAF_DEFAULT, Tag.HAF_LONG],
+        }
+        self.FEATURE_SUPPORT_MAP = {}
+        for feature, tags in feature_tags.items():
+            attr = f"_supports_{feature}"
+            # creating the 'self._supports_<feature>' attributes dynamically and set them to None (unknown)
+            setattr(self, attr, None)
+            self.FEATURE_SUPPORT_MAP.update(dict.fromkeys(tags, attr))
 
         # we need to make a clone of the unit system so that we can change the pressure unit (for our tire types)
         self.units:UnitSystem = hass.config.units
@@ -303,6 +335,9 @@ class FordConQDataCoordinator(DataUpdateCoordinator):
         # moved from 1'st line to bottom...
         super().__init__(hass, _LOGGER, name=DOMAIN, update_interval=timedelta(seconds=update_interval_as_int), config_entry=config_entry)
 
+    def create_conf_entry_bg_task(self, coro, name=None):
+        return self._config_entry.async_create_background_task(self.hass, coro, name)
+
     def tag_supported_by_vehicle(self, a_tag: Tag) -> bool:
         if a_tag in FUEL_OR_PEV_ONLY_TAGS:
             return self.supportFuel
@@ -323,35 +358,9 @@ class FordConQDataCoordinator(DataUpdateCoordinator):
             #_LOGGER.error(f"{self.vli}Remote Climate Control support: {ret_val} - {a_tag.name}")
             return ret_val
 
-        # other vehicle dependant tags...
-        if a_tag in [Tag.REMOTE_START_STATUS,
-                     Tag.REMOTE_START_COUNTDOWN,
-                     Tag.REMOTE_START,
-                     Tag.EXTEND_REMOTE_START,
-                     Tag.GUARD_MODE,
-                     Tag.ZONE_LIGHTING,
-                     Tag.ALARM,
-                     # 2026/005/06 -> we CURRENTLY don't check and '_supports_*' attributes in the coordinator
-                     #Tag.DOOR_LOCK,
-                     #Tag.DOOR_UNLOCK,
-                     Tag.GEARLEVERPOSITION,
-                     Tag.AUTO_UPDATES,
-                     Tag.DEPARTURE_TIMES, Tag.DEPARTURE_SCHEDULES,
-                     Tag.HAF_SHORT, Tag.HAF_DEFAULT, Tag.HAF_LONG]:
-            # just handling the unpleasant fact that for 'Tag.REMOTE_START_STATUS' and 'Tag.REMOTE_START' we just
-            # share the same 'support_ATTR_NAME'...
-            if a_tag == Tag.REMOTE_START_STATUS or a_tag == Tag.REMOTE_START_COUNTDOWN or a_tag == Tag.EXTEND_REMOTE_START:
-                support_ATTR_NAME = f"_supports_{Tag.REMOTE_START.name}"
-            elif a_tag in [Tag.HAF_SHORT, Tag.HAF_DEFAULT, Tag.HAF_LONG]:
-                support_ATTR_NAME = f"_supports_HAF"
-            #elif a_tag in [Tag.DOOR_UNLOCK, Tag.DOOR_LOCK]:
-            #    support_ATTR_NAME = f"_supports_REMOTE_LOCK"
-            elif a_tag in [Tag.DEPARTURE_TIMES, Tag.DEPARTURE_SCHEDULES]:
-                support_ATTR_NAME = f"_supports_DEPARTURE_TIMES"
-            else:
-                support_ATTR_NAME = f"_supports_{a_tag.name}"
-
-            return getattr(self, support_ATTR_NAME, None) is None or getattr(self, support_ATTR_NAME)
+        # other vehicle (or feature) dependent tags...
+        if attr := self.FEATURE_SUPPORT_MAP.get(a_tag):
+            return bool(getattr(self, attr, False))
 
         return True
 
