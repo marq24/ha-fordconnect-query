@@ -124,10 +124,13 @@ class Tag(ApiKey, Enum):
                                      press_fn=FordpassDataHandler.trailer_light_check_enable)
     TRAILER_LIGHT_CHECK_OFF = ApiKey(key="trailerLightCheckOff",
                                      press_fn=FordpassDataHandler.trailer_light_check_disable)
+    PRO_POWER_REFRESH       = ApiKey(key="proPowerRefresh",
+                                     press_fn=FordpassDataHandler.pro_power_refresh)
     # OPEN_WINDOWS            = ApiKey(key="openWindows",
     #                                  press_fn=FordpassDataHandler.open_all_windows)
     # CLOSE_WINDOWS           = ApiKey(key="closeWindows",
     #                                  press_fn=FordpassDataHandler.close_all_windows)
+    UPDATE_ETL              = ApiKey(key="eltupdate", press_fn=FordpassDataHandler.update_etl)
 
     # LOCKS
     ##################################################
@@ -411,6 +414,17 @@ class Tag(ApiKey, Enum):
     # refreshes and persists them via RestoreEntity, since Ford does not expose a history list for this
     FIRMWARE_UPDATE_HISTORY = ApiKey(key="firmwareUpdateHistory")
 
+    # Pro Power Onboard (read from the 'pttb-update-status-event' custom event)
+    PRO_POWER           = ApiKey(key="proPower",
+                                 state_fn=lambda data, prev_state: FordpassDataHandler.get_pttb_state(data, pttp_key="fault_status"),
+                                 attrs_fn=FordpassDataHandler.get_pttb_fault_status_attrs,
+                                 excluded_attrs=frozenset({"updateTime"}))
+    PRO_POWER_BED_OUTLET_A = ApiKey(key="proPowerBedOutletA",
+                                 state_fn=lambda data, prev_state: FordpassDataHandler.get_pttb_state(data, pttp_key="outlet_a_usage_status"))
+    PRO_POWER_BED_OUTLET_B = ApiKey(key="proPowerBedOutletB",
+                                 state_fn=lambda data, prev_state: FordpassDataHandler.get_pttb_state(data, pttp_key="outlet_b_usage_status"))
+    PRO_POWER_CABIN_FRUNK_OUTLETS = ApiKey(key="proPowerCabinFrunkOutlets",
+                                 state_fn=lambda data, prev_state: FordpassDataHandler.get_pttb_state(data, pttp_key="frunk_outlet_power_output"))
 
     # Debug Sensors (Disabled by default)
     EVENTS = ApiKey(key="events",
@@ -443,6 +457,7 @@ class Tag(ApiKey, Enum):
                  state_fn=lambda data, prev_state: len(FordpassDataHandler.get_energy_transfer_logs_list(data)),
                  attrs_fn=lambda data, units: {"etl": FordpassDataHandler.get_energy_transfer_logs_list(data)},
                  excluded_attrs=frozenset({
+                     "etl",
                      "energyTransferLogs",
                  }))
 
@@ -1058,6 +1073,49 @@ SENSORS = [
         entity_category=EntityCategory.DIAGNOSTIC
     ),
 
+    # Pro Power Onboard
+    ExtSensorEntityDescription(
+        tag=Tag.PRO_POWER,
+        key=Tag.PRO_POWER.key,
+        icon="mdi:power-plug-outline",
+        entity_registry_enabled_default=True,
+        skip_existence_check=True,
+        has_entity_name=True,
+    ),
+    ExtSensorEntityDescription(
+        tag=Tag.PRO_POWER_BED_OUTLET_A,
+        key=Tag.PRO_POWER_BED_OUTLET_A.key,
+        icon="mdi:power-socket-us",
+        entity_registry_enabled_default=True,
+        skip_existence_check=True,
+        device_class=SensorDeviceClass.POWER,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        has_entity_name=True,
+    ),
+    ExtSensorEntityDescription(
+        tag=Tag.PRO_POWER_BED_OUTLET_B,
+        key=Tag.PRO_POWER_BED_OUTLET_B.key,
+        icon="mdi:power-socket-us",
+        entity_registry_enabled_default=True,
+        skip_existence_check=True,
+        device_class=SensorDeviceClass.POWER,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        has_entity_name=True,
+    ),
+    ExtSensorEntityDescription(
+        tag=Tag.PRO_POWER_CABIN_FRUNK_OUTLETS,
+        key=Tag.PRO_POWER_CABIN_FRUNK_OUTLETS.key,
+        icon="mdi:power-socket-us",
+        entity_registry_enabled_default=True,
+        skip_existence_check=True,
+        device_class=SensorDeviceClass.POWER,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        has_entity_name=True,
+    ),
+
     # Debug sensors (disabled by default)
     # Tag.EVENTS: {"icon": "mdi:calendar", "api_key": "events", "skip_existence_check": True, "debug": True},
     ExtSensorEntityDescription(
@@ -1233,6 +1291,12 @@ BUTTONS = [
         icon="mdi:truck-trailer",
         has_entity_name=True
     ),
+    ExtButtonEntityDescription(
+        tag=Tag.PRO_POWER_REFRESH,
+        key=Tag.PRO_POWER_REFRESH.key,
+        icon="mdi:power-plug-outline",
+        has_entity_name=True,
+    ),
     # ExtButtonEntityDescription(
     #     tag=Tag.OPEN_WINDOWS,
     #     key=Tag.OPEN_WINDOWS.key,
@@ -1245,6 +1309,13 @@ BUTTONS = [
     #     icon="mdi:car-door-lock",
     #     has_entity_name=True,
     # )
+    ExtButtonEntityDescription(
+        tag=Tag.UPDATE_ETL,
+        key=Tag.UPDATE_ETL.key,
+        icon="mdi:list-box-outline",
+        has_entity_name=True,
+        entity_registry_enabled_default=False,
+    )
 ]
 
 SELECTS = [
