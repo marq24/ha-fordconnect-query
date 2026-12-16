@@ -1,16 +1,14 @@
 """All vehicle sensors from the accessible by the API"""
-import _threading_local
 import logging
 from dataclasses import replace
 from datetime import datetime
 from numbers import Number
 from typing import Any
 
-from homeassistant.components.sensor import SensorEntity, SensorDeviceClass, SensorStateClass
+from homeassistant.components.sensor import RestoreSensor, SensorDeviceClass, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.restore_state import RestoreEntity
 
 from . import FordPassEntity, FordConQDataCoordinator
 from .const import DOMAIN
@@ -51,7 +49,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry, asyn
     async_add_entities(sensors, True)
 
 
-class FordPassSensor(FordPassEntity, SensorEntity, RestoreEntity):
+class FordPassSensor(FordPassEntity, RestoreSensor):
     _previous_state: Any|None = None
 
     def __init__(self, coordinator:FordConQDataCoordinator, entity_description:ExtSensorEntityDescription):
@@ -66,18 +64,19 @@ class FordPassSensor(FordPassEntity, SensorEntity, RestoreEntity):
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
+
         # restoring the 'a_state_val' for 'TOTAL_INCREASING' and set it as 'self._previous_state'
         # currently this is just the case for the ODOMETER Sensor [the check (with previous data)
         # is happening in the fordpass_handler each tag.state_fn can implement the behavior
         # individually]
-        if hasattr(self, "async_get_last_state") and hasattr(self.entity_description, "state_class"):
+        if hasattr(self.entity_description, "state_class"):
             if self.entity_description.state_class == SensorStateClass.TOTAL_INCREASING:
-                a_state_obj = await self.async_get_last_state()
-                if a_state_obj is not None:
-                    a_state_val = a_state_obj.state
-                    if isinstance(a_state_val, Number) or (isinstance(a_state_val, str) and a_state_val.lower() not in ("unknown", "unavailable", "unsupported", "none")):
-                        _LOGGER.debug(f"{self.coordinator.vli}SENSOR '{self._tag}' restoring previous state: {a_state_val}")
-                        self._previous_state = float(a_state_val)
+                if (last_data := await self.async_get_last_sensor_data()) is not None:
+                    if last_data.native_value is not None:
+                        a_state_val = last_data.native_value
+                        if isinstance(a_state_val, Number) or (isinstance(a_state_val, str) and a_state_val.lower() not in ("unknown", "unavailable", "unsupported", "none")):
+                            _LOGGER.debug(f"{self.coordinator.vli}SENSOR '{self._tag}' restoring previous state: {a_state_val}")
+                            self._previous_state = float(a_state_val)
 
     @property
     def extra_state_attributes(self):
