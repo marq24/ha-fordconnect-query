@@ -5,7 +5,7 @@ from dataclasses import replace
 from datetime import datetime
 from numbers import Number
 
-from homeassistant.components.sensor import SensorEntity, SensorDeviceClass
+from homeassistant.components.sensor import RestoreSensor, SensorDeviceClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
@@ -49,7 +49,8 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry, asyn
     async_add_entities(sensors, True)
 
 
-class FordPassSensor(FordPassEntity, SensorEntity):
+class FordPassSensor(FordPassEntity, RestoreSensor):
+    _prev_state = None
 
     def __init__(self, coordinator:FordConQDataCoordinator, entity_description:ExtSensorEntityDescription):
         # make sure that we set the device class for battery sensors [see #89]
@@ -65,10 +66,19 @@ class FordPassSensor(FordPassEntity, SensorEntity):
         """Return sensor attributes"""
         return self._tag.get_attributes(self.coordinator.data, self.coordinator.units)
 
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        last = await self.async_get_last_sensor_data()
+        if last is not None:
+            self._prev_state = last.native_value
+
     @property
     def native_value(self):
         """Return Native Value"""
-        return self._tag.get_state(self.coordinator.data, None)
+        value = self._tag.get_state(self.coordinator.data, self._prev_state)
+        if value is not None:
+            self._prev_state = value
+        return value
 
     @property
     def available(self):
