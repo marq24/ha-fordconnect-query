@@ -4,11 +4,13 @@ import logging
 from dataclasses import replace
 from datetime import datetime
 from numbers import Number
+from typing import Any
 
-from homeassistant.components.sensor import SensorEntity, SensorDeviceClass
+from homeassistant.components.sensor import SensorEntity, SensorDeviceClass, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.restore_state import RestoreEntity
 
 from . import FordPassEntity, FordConQDataCoordinator
 from .const import DOMAIN
@@ -49,7 +51,8 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry, asyn
     async_add_entities(sensors, True)
 
 
-class FordPassSensor(FordPassEntity, SensorEntity):
+class FordPassSensor(FordPassEntity, SensorEntity, RestoreEntity):
+    _previous_state: Any|None = None
 
     def __init__(self, coordinator:FordConQDataCoordinator, entity_description:ExtSensorEntityDescription):
         # make sure that we set the device class for battery sensors [see #89]
@@ -58,7 +61,23 @@ class FordPassSensor(FordPassEntity, SensorEntity):
                 entity_description,
                 device_class=SensorDeviceClass.BATTERY
             )
+        self._previous_state = None
         super().__init__(entity_type=Platform.SENSOR, a_tag=entity_description.tag, coordinator=coordinator, description=entity_description)
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        # restoring the 'a_state_val' for 'TOTAL_INCREASING' and set it as 'self._previous_state'
+        # currently this is just the case for the ODOMETER Sensor [the check (with previous data)
+        # is happening in the fordpass_handler each tag.state_fn can implement the behavior
+        # individually]
+        if hasattr(self, "async_get_last_state") and hasattr(self.entity_description, "state_class"):
+            if self.entity_description.state_class == SensorStateClass.TOTAL_INCREASING:
+                a_state_obj = await self.async_get_last_state()
+                if a_state_obj is not None:
+                    a_state_val = a_state_obj.state
+                    if isinstance(a_state_val, Number) or (isinstance(a_state_val, str) and a_state_val.lower() not in ("unknown", "unavailable", "unsupported", "none")):
+                        _LOGGER.debug(f"{self.coordinator.vli}SENSOR '{self._tag}' restoring previous state: {a_state_val}")
+                        self._previous_state = float(a_state_val)
 
     @property
     def extra_state_attributes(self):
@@ -68,7 +87,10 @@ class FordPassSensor(FordPassEntity, SensorEntity):
     @property
     def native_value(self):
         """Return Native Value"""
-        return self._tag.get_state(self.coordinator.data, None)
+        new_state = self._tag.get_state(self.coordinator.data, self._previous_state)
+        if new_state is not None and new_state is not MY_UNSUPPORTED:
+            self._previous_state = new_state
+        return new_state
 
     @property
     def available(self):
