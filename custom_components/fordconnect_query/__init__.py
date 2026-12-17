@@ -360,7 +360,13 @@ class FordConQDataCoordinator(DataUpdateCoordinator):
 
         # other vehicle (or feature) dependent tags...
         if attr := self.FEATURE_SUPPORT_MAP.get(a_tag):
-            return bool(getattr(self, attr, False))
+            # FordQueryConnect is slightly different than Fordpass
+            # since in Fordpass we have way more `attr` is_supported
+            # values that we init... so for ConnectQuery we consider
+            # all attrs not init (aka == None) as still valid
+            is_attr_not_available = getattr(self, attr, None) == None
+            is_enabled = getattr(self, attr, False)
+            return bool(is_attr_not_available or is_enabled)
 
         return True
 
