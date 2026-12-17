@@ -419,6 +419,15 @@ class FordConQDataCoordinator(DataUpdateCoordinator):
                 departure_schedules_setting_obj = FordpassDataHandler.get_metrics_dict(self.data, "configurations").get("xevDepartureSchedulesSetting", {}).get("value", {})
                 self._supports_DEPARTURE_TIMES = len(departure_schedules_setting_obj) > 0
                 _LOGGER.debug(f"{self.vli}DepartureTimes supported: {self._supports_DEPARTURE_TIMES}")
+
+                # disable (hardcoded some of the Fordpass features) - since they are not supported in FordConnectQuery
+                self._supports_HAF = False
+                self._supports_PRO_POWER = False
+                self._supports_GUARD_MODE = False
+                self._supports_REMOTE_LOCK = False
+                self._supports_REMOTE_START = False
+                self._supports_TRAILER_LIGHT_CHECK = False
+
         else:
             _LOGGER.warning(f"{self.vli}DATA is NONE!!! - {self.data}")
 
