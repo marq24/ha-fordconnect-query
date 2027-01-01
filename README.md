@@ -81,6 +81,7 @@ https://raw.githubusercontent.com/marq24/ha-fordconnect-query/refs/heads/main/do
 2. You need a Home Assistant instance (v2025.11 or higher) – additionally, it's also highly recommended to have the [HACS](https://hacs.xyz/docs/use/#getting-started-with-hacs) custom integration installed.<br/>
 3. [You __must have registered an application with Ford in the EU/UK/NA developer portal__](./docs/REGISTER_APPLICATION.md). [Therefore, you need to register a Ford developer account].
 4. You need to configure OAuth Application Credentials in HA that can be used by this integration. (will be done automatically via the integration setup)
+5. The **`my`** integration must be enabled in your Home Assistant. It is part of `default_config:`, so most installations have it. If your `configuration.yaml` does not include `default_config:` (or excludes parts of it), add `my:` and restart HA. Without it, HA sends your own instance URL as the OAuth `redirect_uri` instead of `https://my.home-assistant.io/redirect/oauth`, and Ford rejects the login with *"Provided redirect_uri does not match client_id registered redirect_uri"*.
 
 > [!IMPORTANT]
 > ### Additional information about Application Registration at Ford and your local HA instance.
