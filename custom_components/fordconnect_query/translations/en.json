@@ -16,6 +16,7 @@
                 "aus": "Australia [requires an 'ford.com.au/ford.co.nz' Account]",
                 "nzl": "New Zealand [requires an 'ford.co.nz/ford.com.au' Account]",
                 "zaf": "South Africa [requires an 'ford.co.za' Account]",
+                "vnm": "Vietnam [requires a Ford account with a Vietnamese mobile number]",
                 "can": "Canada",
                 "mex": "Mexico",
                 "usa": "The United States of America",
@@ -119,7 +120,7 @@
             },
             "reauth_confirm": {
                 "title": "Re-authorization required",
-                "description": "Your previous token is invalid - so you must provide a new one for your account {username}:\r\rDetails can be found in the [Setup Guide]({repo}/blob/main/doc/OBTAINING_TOKEN.md)\r\rPlease follow the steps:\r1. Copy the URL below or click on the following link (must be opened in a new tab/window): [Start with the Authorisation-Procedure]({url})\r2. Open a Browser (with enabled developer tools) and paste the copied URL into your second browser\r3. Enter your FordPass™/The Lincoln Way™ credentials (again) and press the login button (don't get fooled by the spinner will spin forever - this is 'normal')\r4. Watch the Network-tab till you see the `?code=` request\r5. Copy the full `Request-URL` from this request from the browsers developer tools and paste it in the Token field below\r6. Click OK to continue\n\n> [!TIP]\n> JosephBlock has created a separate tool that supports you in the access-token-code-acquire-process, which makes the use of the browser developer tools obsolete. So if you don't mind installing a small helper application on your local computer, you can get the tool from here: [{github_root}/JosephBlock/fordapp-handler]({github_root}/JosephBlock/fordapp-handler).",
+                "description": "Your previous token is invalid - so you must provide a new one for your account **{username}**:\r\rDetails can be found in the [Setup Guide]({repo}/blob/main/doc/OBTAINING_TOKEN.md)\r\rPlease follow the steps:\r1. Copy the URL below or click on the following link (must be opened in a new tab/window): [Start with the Authorisation-Procedure]({url})\r2. Open a Browser (with enabled developer tools) and paste the copied URL into your second browser\r3. Enter your FordPass™/The Lincoln Way™ credentials (again) and press the login button (don't get fooled by the spinner will spin forever - this is 'normal')\r4. Watch the Network-tab till you see the `?code=` request\r5. Copy the full `Request-URL` from this request from the browsers developer tools and paste it in the Token field below\r6. Click OK to continue\n\n> [!TIP]\n> JosephBlock has created a separate tool that supports you in the access-token-code-acquire-process, which makes the use of the browser developer tools obsolete. So if you don't mind installing a small helper application on your local computer, you can get the tool from here: [{github_root}/JosephBlock/fordapp-handler]({github_root}/JosephBlock/fordapp-handler).",
                 "data": {
                     "url": "URL: copy this into your browser",
                     "tokenstr": "Token Request-URL: after the login process is completed in the browser, paste the full `Request-URL`"
@@ -284,8 +285,12 @@
             "msgdeletelast":        {"name": "Messages: Delete Last"},
             "trailerlightcheckon":  {"name": "Trailer Light Check: ON"},
             "trailerlightcheckoff": {"name": "Trailer Light Check: OFF"},
+            "propowerrefresh":      {"name": "Pro Power Onboard: Refresh"},
+            "wallboxrefresh":       {"name": "Wallbox: Refresh"},
+            "wallboxreset":         {"name": "Wallbox: Soft Reset"},
             "openwindows":          {"name": "Open All Windows"},
-            "closewindows":         {"name": "Close All Windows"}
+            "closewindows":         {"name": "Close All Windows"},
+            "eltupdate":            {"name": "EnergyTransferLog Update"}
         },
         "device_tracker":   {"tracker": {"name": "Vehicle Tracker"}},
         "image":            {"vehicleimage":  {"name":  "Vehicle Picture"}},
@@ -298,77 +303,254 @@
             "rccdefrostrear":           {"name": "RC (❄|☀): Rear Defrost [RemoteControl]"},
             "rccdefrostfront":          {"name": "RC (❄|☀): Heated Windshield [RemoteControl]"},
             "rccsteeringwheel":         {"name": "RC (❄|☀): Steering Wheel Heating [RemoteControl]"},
-            "departuretimes":           {"name": "Departure Times"}
+            "departuretimes":           {"name": "Departure Times"},
+            "wallboxavailability":      {"name": "Wallbox: Availability"}
         },
         "number": {
             "rcctemperature":       {"name": "RC (❄|☀): Climate Temperature [RemoteControl]"},
             "elvehtargetcharge":    {"name": "Target charge level"},
             "globaltargetsoc":      {"name": "General: Target charge level"},
             "globalaccurrentlimit": {"name": "AC Current Limit"},
-            "globaldcpowerlimit":   {"name": "DC Power Limit"}
+            "globaldcpowerlimit":   {"name": "DC Power Limit"},
+            "wallboxmaxchargerate": {"name": "Wallbox: Max Charge Rate"}
         },
         "sensor": {
+            "alarm":                    {"name": "Alarm",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "DISARMED":     "Disarmed",
+                    "PREARMED":     "Prearmed",
+                    "ARMED":        "Armed",
+                    "ACTIVATED":    "Activated",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "dieselsystemstatus":       {"name": "Diesel System",
+                "state": {
+                    "UNKNOWN":              "Unknown",
+                    "NORMAL_OPERATION":     "normal operation",
+                    "OVERLOADED":           "overloaded",
+                    "CLEANING_IN_PROGRESS": "cleaning in progress",
+                    "AT_LIMIT":             "at limit",
+                    "OVER_LIMIT":           "over limit",
+                    "UNRECOGNIZED":         "Unrecognized"
+                }
+            },
+            "doorlock":                 {"name": "Locks",
+                "state": {
+                    "LOCKED":       "locked",
+                    "PARTLY_LOCKED":"partly locked",
+                    "UNLOCKED":     "unlocked"
+                }
+            },
+            "doorstatus":               {"name": "Doors",
+                "state": {
+                    "Open":     "Open",
+                    "Closed":   "Closed",
+                    "Ajar":     "Ajar"
+                }
+            },
+            "elvehcharging":            {"name": "EV Charging State",
+                "state": {
+                    "UNKNOWN":                  "Unknown",
+                    "NOT_PLUGGED_IN":           "not plugged in",
+                    "FAULT":                    "fault",
+                    "STATION_NOT_COMPATIBLE":   "station not compatible",
+                    "STATION_NOT_DETECTED":     "station not detected",
+                    "IN_PROGRESS":              "in progress",
+                    "SCHEDULED":                "scheduled",
+                    "PAUSED":                   "paused",
+                    "STOPPED":                  "stopped",
+                    "COMPLETED":                "completed",
+                    "DISCHARGING":              "discharging",
+                    "NOT_READY":                "not ready",
+                    "UNRECOGNIZED":             "Unrecognized"
+                }
+            },
+            "elvehplug":                {"name": "EV Plug",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "DISCONNECTED": "disconnected",
+                    "CONNECTED":    "connected",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "gearleverposition":        {"name": "Gear Lever Position",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "PARK":         "Park",
+                    "REVERSE":      "Reverse",
+                    "NEUTRAL":      "Neutral",
+                    "DRIVE":        "Drive",
+                    "SPORT":        "Sport",
+                    "LOW":          "Low",
+                    "NOT_GEAR_1":   "not 1'st Gear",
+                    "NOT_GEAR_2":   "not 1'st Gear",
+                    "NOT_GEAR_3":   "not 3'rd Gear",
+                    "NOT_GEAR_4":   "not 4'rd Gear",
+                    "NOT_GEAR_5":   "not 5'rd Gear",
+                    "NOT_GEAR_6":   "not 6'rd Gear",
+                    "GEAR_1":       "1'st Gear",
+                    "GEAR_2":       "2'nd Gear",
+                    "GEAR_3":       "3'th Gear",
+                    "GEAR_4":       "4'th Gear",
+                    "GEAR_5":       "5'th Gear",
+                    "GEAR_6":       "6'th Gear",
+                    "GEAR_7":       "7'th Gear",
+                    "GEAR_8":       "8'th Gear",
+                    "GEAR_9":       "9'th Gear",
+                    "GEAR_10":      "10'th Gear",
+                    "GEAR_11":      "11'th Gear",
+                    "GEAR_12":      "12'th Gear",
+                    "GEAR_13":      "13'th Gear",
+                    "GEAR_14":      "14'th Gear",
+                    "GEAR_15":      "15'th Gear",
+                    "GEAR_16":      "16'th Gear",
+                    "GEAR_17":      "17'th Gear",
+                    "GEAR_18":      "18'th Gear",
+                    "GEAR_19":      "19'th Gear",
+                    "GEAR_20":      "20'th Gear",
+                    "GEAR_21":      "21'th Gear",
+                    "GEAR_22":      "22'th Gear",
+                    "GEAR_23":      "23'th Gear",
+                    "GEAR_24":      "24'th Gear",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "ignitionstatus":           {"name": "Ignition",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ACCESSORY":    "Accessory",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "parkingbrakestatus":       {"name": "Parking Brake",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "tirepressure":             {"name": "Tire Pressure Monitoring System & Pressures",
+                "state": {
+                    "UNKNOWN":          "Unknown",
+                    "UNSUPPORTED":      "Unsupported",
+                    "NORMAL_OPERATION": "normal operation",
+                    "NOT_TRAINED":      "not trained",
+                    "SYSTEM_FAULT":     "system fault",
+                    "SENSOR_FAULT":     "sensor fault",
+                    "LOW_TIRE_PRESSURE":"low tire pressure",
+                    "UNRECOGNIZED":     "Unrecognized"
+                }
+            },
+            "windowposition":           {"name": "Window Positions",
+                "state": {
+                    "Open":     "Open",
+                    "Half":     "half Open",
+                    "Closed":   "Closed"
+                }
+            },
+            "deviceconnectivity":       {"name": "Connectivity",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "DISCONNECTED": "disconnected",
+                    "CONNECTED":    "connected",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "seatbelt":                 {"name": "Seat Belts",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "BUCKLED":      "buckled",
+                    "UNBUCKLED":    "unbuckled",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "wheeltorquestatus":        {"name": "Wheel Torque",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "brakepedalstatus":         {"name": "Brake Pedal",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "remotestartstatus":        {"name": "RC Remote Start",
+                "state": {
+                    "Active":   "Active",
+                    "Inactive": "Inactive"
+                }
+            },
+            "firmwareupgstatus":        {"name": "Firmware Update Status",
+                "state": {
+                    "idle":         "idle",
+                    "downloading":  "downloading",
+                    "installing":   "installing",
+                    "installed":    "installed",
+                    "failed":       "failed"
+                }
+            },
+
             "odometer":                 {"name": "Odometer"},
             "fuel":                     {"name": "Fuel"},
             "fuelrange":                {"name": "Fuel Range"},
             "battery":                  {"name": "Battery (12V)"},
             "oil":                      {"name": "Oil Life"},
-            "tirepressure":             {"name": "Tire Pressure Monitoring System & Pressures"},
             "gps":                      {"name": "GPS JSON"},
-            "alarm":                    {"name": "Alarm"},
-            "ignitionstatus":           {"name": "Ignition"},
-            "doorstatus":               {"name": "Doors"},
-            "windowposition":           {"name": "Window Positions"},
             "lastrefresh":              {"name": "Last Refresh"},
             "elveh":                    {"name": "EV Data"},
-            "elvehplug":                {"name": "EV Plug"},
-            "elvehcharging":            {"name": "EV Charging State"},
             "elvehchargingpower":       {"name": "EV Charging Power"},
             "elvehrecuppower":          {"name": "EV Recuperating Power"},
             "speed":                    {"name": "Speed"},
             "enginespeed":              {"name": "Engine Speed (rev)"},
-            "gearleverposition":        {"name": "Gear Lever Position"},
             "indicators":               {"name": "Indicators"},
             "coolanttemp":              {"name": "Temperature Coolant"},
             "outsidetemp":              {"name": "Temperature Outdoors"},
             "engineoiltemp":            {"name": "Temperature Engine Oil"},
             "deepsleep":                {"name": "Sleep Mode"},
             "firmwareupginprogress":    {"name": "Firmware Update Status"},
-            "firmwareupgstatus":        {"name": "Firmware Update Status"},
-            "remotestartstatus":        {"name": "RC Remote Start"},
             "zonelighting":             {"name": "Zone Lighting"},
             "messages":                 {"name": "Messages"},
-            "dieselsystemstatus":       {"name": "Diesel System"},
             "exhaustfluidlevel":        {"name": "AdBlue Level"},
             "events":                   {"name": "Events"},
             "metrics":                  {"name": "Metrics"},
             "states":                   {"name": "States"},
             "vehicles":                 {"name": "Vehicles"},
-
+            "etl":                      {"name": "EnergyTransferLog"},
             "soc":                      {"name": "State of Charge"},
             "evccstatus":               {"name": "EVCC Status Code"},
-            "seatbelt":                 {"name": "Seat Belts"},
-            "deviceconnectivity":       {"name": "Connectivity"},
-
             "yawrate":                  {"name": "Yaw Rate"},
             "acceleration":             {"name": "Acceleration"},
-            "brakepedalstatus":         {"name": "Brake Pedal"},
             "braketorque":              {"name": "Brake Torque"},
             "acceleratorpedalposition": {"name": "Accelerator Pedal Position"},
-            "parkingbrakestatus":       {"name": "Parking Brake"},
             "torqueattransmission":     {"name": "Torque at Transmission"},
-            "wheeltorquestatus":        {"name": "Wheel Torque"},
             "cabintemperature":         {"name": "Cabin Temperature"},
             "lastenergyconsumed":       {"name": "EV Energy Consumption (last trip)"},
             "energytransferlogentry":   {"name": "EV Last Charging Session"},
             "remotestartcountdown":     {"name": "RC (❄|☀): Remaining Time"},
-            "doorlock":                 {"name": "Locks"},
 
             "departureschedules":       {"name": "Next scheduled Departure"},
             "otaschedule":              {"name": "Next OTA Update Check"},
             "lastfirmwareupdate":       {"name": "Last Firmware Update"},
             "firmwareupdatehistory":    {"name": "Firmware Update History"},
             "otareadiness":             {"name": "OTA Update Readiness"},
+            "otareleasenotes":          {"name": "OTA Release Notes"},
+            "plugandcharge":            {"name": "Plug & Charge"},
+            "propower":                 {"name": "Pro Power Onboard"},
+            "propowerbedoutleta":       {"name": "Pro Power Onboard Bed Outlet A"},
+            "propowerbedoutletb":       {"name": "Pro Power Onboard Bed Outlet B"},
+            "propowercabinfrunkoutlets": {"name": "Pro Power Onboard Cabin & Frunk Outlets"},
+            "wallboxstatus":            {"name": "Wallbox: Status"},
 
             "batteryvoltage":           {"name": "Battery Voltage (12V)"},
             "batteryloadstatus":        {"name": "Battery Load Status (12V)"},

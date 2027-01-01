@@ -2,7 +2,7 @@
     "selector": {
         "region": {
             "options": {
-                "aaa": "------ FORD Voertuigen ------",
+                "aaa": "------ FORD Vehicles ------",
                 "deu": "Duitsland",
                 "dnk": "Denemarken",
                 "fra": "Frankrijk",
@@ -23,7 +23,7 @@
                 "arg": "Argentinië [vereist een 'ford.com.ar/ford.com.br' account]",
                 "rest_of_europe": "Overige Europese landen",
                 "rest_of_world": "Rest van de wereld",
-                "zzz": "------ LINCOLN Voertuigen ------",
+                "zzz": "------ LINCOLN Vehicles ------",
                 "lincoln_usa": "Verenigde Staten van Amerika"
             }
         },
@@ -119,7 +119,7 @@
             },
             "reauth_confirm": {
                 "title": "Hernieuwde autorisatie vereist",
-                "description": "Uw vorige token is ongeldig - u moet een nieuw token opgeven voor uw account {username}:\r\rDetails vindt u in de [Installatiegids]({repo}/blob/main/doc/OBTAINING_TOKEN.md)\r\rVolg de stappen:\r1. Kopieer de onderstaande URL of klik op de volgende link (moet in een nieuw tabblad/venster worden geopend): [Start de autorisatieprocedure]({url})\r2. Open een browser (met geactiveerde ontwikkelaarshulpmiddelen) and plak de gekopieerde URL in uw tweede browser\r3. Voer uw FordPass™/The Lincoln Way™-aanmeldingsgegevens (opnieuw) in en druk op de aanmeldingsknop (laat u niet bedriegen door de spinner - deze draait voor altijd - dit is 'normaal')\r4. Bekijk het tabblad Netwerk totdat u het `?code=` verzoek ziet\r5. Kopieer de volledige `Request-URL` van dit verzoek uit de ontwikkelaarshulpmiddelen van uw browser en plak deze in het Token-veld hieronder\r6. Klik op OK om door te gaan\n\n> [!TIP]\n> JosephBlock heeft een aparte tool gemaakt die u ondersteunt bij het verkrijgen van de toegangstoken-code, waardoor het gebruik van de ontwikkelaarshulpmiddelen van de browser overbodig wordt. Dus als u het niet erg vindt om een kleine helper-applicatie op uw lokale computer te installeren, kunt u de tool hier downloaden: [{github_root}/JosephBlock/fordapp-handler]({github_root}/JosephBlock/fordapp-handler).",
+                "description": "Uw vorige token is ongeldig - u moet een nieuw token opgeven voor uw account **{username}**:\r\rDetails vindt u in de [Installatiegids]({repo}/blob/main/doc/OBTAINING_TOKEN.md)\r\rVolg de stappen:\r1. Kopieer de onderstaande URL of klik op de volgende link (moet in een nieuw tabblad/venster worden geopend): [Start de autorisatieprocedure]({url})\r2. Open een browser (met geactiveerde ontwikkelaarshulpmiddelen) and plak de gekopieerde URL in uw tweede browser\r3. Voer uw FordPass™/The Lincoln Way™-aanmeldingsgegevens (opnieuw) in en druk op de aanmeldingsknop (laat u niet bedriegen door de spinner - deze draait voor altijd - dit is 'normaal')\r4. Bekijk het tabblad Netwerk totdat u het `?code=` verzoek ziet\r5. Kopieer de volledige `Request-URL` van dit verzoek uit de ontwikkelaarshulpmiddelen van uw browser en plak deze in het Token-veld hieronder\r6. Klik op OK om door te gaan\n\n> [!TIP]\n> JosephBlock heeft een aparte tool gemaakt die u ondersteunt bij het verkrijgen van de toegangstoken-code, waardoor het gebruik van de ontwikkelaarshulpmiddelen van de browser overbodig wordt. Dus als u het niet erg vindt om een kleine helper-applicatie op uw lokale computer te installeren, kunt u de tool hier downloaden: [{github_root}/JosephBlock/fordapp-handler]({github_root}/JosephBlock/fordapp-handler).",
                 "data": {
                     "url": "URL: kopieer dit in uw browser",
                     "tokenstr": "Token Request-URL: nadat het aanmeldingsproces in de browser is voltooid, plak de volledige `Request-URL`"
@@ -290,36 +290,207 @@
             "globaldcpowerlimit":   {"name": "DC-vermogenslimiet"}
         },
         "sensor": {
+            "alarm":                    {"name": "Alarm",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "DISARMED":     "Disarmed",
+                    "PREARMED":     "Prearmed",
+                    "ARMED":        "Armed",
+                    "ACTIVATED":    "Activated",
+                    "UNRECOGNIZED": "Unrecognized"}
+            },
+            "dieselsystemstatus":       {"name": "Dieselsysteem",
+                "state": {
+                    "UNKNOWN":              "Unknown",
+                    "NORMAL_OPERATION":     "normal operation",
+                    "OVERLOADED":           "overloaded",
+                    "CLEANING_IN_PROGRESS": "cleaning in progress",
+                    "AT_LIMIT":             "at limit",
+                    "OVER_LIMIT":           "over limit",
+                    "UNRECOGNIZED":         "Unrecognized"}
+            },
+            "doorlock":                 {"name": "Deurvergrendeling",
+                "state": {
+                    "LOCKED":       "locked",
+                    "PARTLY_LOCKED":"partly locked",
+                    "UNLOCKED":     "unlocked"
+                }
+            },
+            "doorstatus":               {"name": "Deuren",
+                "state": {
+                    "Open":     "Open",
+                    "Closed":   "Closed",
+                    "Ajar":     "Ajar"}
+            },
+            "elvehcharging":            {"name": "EV oplaadstatus",
+                "state": {
+                    "UNKNOWN":                  "Unknown",
+                    "NOT_PLUGGED_IN":           "not plugged in",
+                    "FAULT":                    "fault",
+                    "STATION_NOT_COMPATIBLE":   "station not compatible",
+                    "STATION_NOT_DETECTED":     "station not detected",
+                    "IN_PROGRESS":              "in progress",
+                    "SCHEDULED":                "scheduled",
+                    "PAUSED":                   "paused",
+                    "STOPPED":                  "stopped",
+                    "COMPLETED":                "completed",
+                    "DISCHARGING":              "discharging",
+                    "NOT_READY":                "not ready",
+                    "UNRECOGNIZED":             "Unrecognized"
+                }
+            },
+            "elvehplug":                {"name": "EV stekker",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "DISCONNECTED": "disconnected",
+                    "CONNECTED":    "connected",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "gearleverposition":        {"name": "Huidige versnelling",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "PARK":         "Park",
+                    "REVERSE":      "Reverse",
+                    "NEUTRAL":      "Neutral",
+                    "DRIVE":        "Drive",
+                    "SPORT":        "Sport",
+                    "LOW":          "Low",
+                    "NOT_GEAR_1":   "not 1'st Gear",
+                    "NOT_GEAR_2":   "not 1'st Gear",
+                    "NOT_GEAR_3":   "not 3'rd Gear",
+                    "NOT_GEAR_4":   "not 4'rd Gear",
+                    "NOT_GEAR_5":   "not 5'rd Gear",
+                    "NOT_GEAR_6":   "not 6'rd Gear",
+                    "GEAR_1":       "1'st Gear",
+                    "GEAR_2":       "2'nd Gear",
+                    "GEAR_3":       "3'th Gear",
+                    "GEAR_4":       "4'th Gear",
+                    "GEAR_5":       "5'th Gear",
+                    "GEAR_6":       "6'th Gear",
+                    "GEAR_7":       "7'th Gear",
+                    "GEAR_8":       "8'th Gear",
+                    "GEAR_9":       "9'th Gear",
+                    "GEAR_10":      "10'th Gear",
+                    "GEAR_11":      "11'th Gear",
+                    "GEAR_12":      "12'th Gear",
+                    "GEAR_13":      "13'th Gear",
+                    "GEAR_14":      "14'th Gear",
+                    "GEAR_15":      "15'th Gear",
+                    "GEAR_16":      "16'th Gear",
+                    "GEAR_17":      "17'th Gear",
+                    "GEAR_18":      "18'th Gear",
+                    "GEAR_19":      "19'th Gear",
+                    "GEAR_20":      "20'th Gear",
+                    "GEAR_21":      "21'th Gear",
+                    "GEAR_22":      "22'th Gear",
+                    "GEAR_23":      "23'th Gear",
+                    "GEAR_24":      "24'th Gear",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "ignitionstatus":           {"name": "Contact",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ACCESSORY":    "Accessory",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "parkingbrakestatus":       {"name": "Parkeerrem",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "tirepressure":             {"name": "Bandenspanning",
+                "state": {
+                    "UNKNOWN":          "Unknown",
+                    "UNSUPPORTED":      "Unsupported",
+                    "NORMAL_OPERATION": "normal operation",
+                    "NOT_TRAINED":      "not trained",
+                    "SYSTEM_FAULT":     "system fault",
+                    "SENSOR_FAULT":     "sensor fault",
+                    "LOW_TIRE_PRESSURE":"low tire pressure",
+                    "UNRECOGNIZED":     "Unrecognized"
+                }
+            },
+            "windowposition":           {"name": "Raamstand",
+                "state": {
+                    "Open":     "Open",
+                    "Half":     "half Open",
+                    "Closed":   "Closed"}
+            },
+            "deviceconnectivity":       {"name": "Connectiviteit",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "DISCONNECTED": "disconnected",
+                    "CONNECTED":    "connected",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "seatbelt":                 {"name": "Autogordels",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "BUCKLED":      "buckled",
+                    "UNBUCKLED":    "unbuckled",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "wheeltorquestatus":        {"name": "Wielkoppel",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "brakepedalstatus":         {"name": "Rempedaal",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "remotestartstatus":        {"name": "RC (❄|☀): Starten op afstand",
+                "state": {
+                    "Active":   "Active",
+                    "Inactive": "Inactive"
+                }
+            },
+            "firmwareupgstatus":        {"name": "Firmware-update Status",
+                "state": {
+                    "idle":         "idle",
+                    "downloading":  "downloading",
+                    "installing":   "installing",
+                    "installed":    "installed",
+                    "failed":       "failed"
+                }
+            },
+
             "odometer":                 {"name": "Kilometerteller"},
             "fuel":                     {"name": "Brandstof"},
             "battery":                  {"name": "Batterij (12V)"},
             "oil":                      {"name": "Olie rest levensduur"},
-            "tirepressure":             {"name": "Bandenspanning"},
             "gps":                      {"name": "GPS JSON"},
-            "alarm":                    {"name": "Alarm"},
-            "ignitionstatus":           {"name": "Contact"},
-            "doorstatus":               {"name": "Deuren"},
-            "windowposition":           {"name": "Raamstand"},
             "lastrefresh":              {"name": "Laatst vernieuwd"},
             "elveh":                    {"name": "EV bereik"},
-            "elvehplug":                {"name": "EV stekker"},
-            "elvehcharging":            {"name": "EV oplaadstatus"},
             "elvehchargingpower":       {"name": "EV laadvermogen"},
             "elvehrecuppower":          {"name": "EV regeneratief"},
             "speed":                    {"name": "Snelheid"},
             "enginespeed":              {"name": "Toerental"},
-            "gearleverposition":        {"name": "Huidige versnelling"},
             "indicators":               {"name": "Indicatoren"},
             "coolanttemp":              {"name": "Koelvloeistoftemperatuur"},
             "outsidetemp":              {"name": "Buitentemperatuur"},
             "engineoiltemp":            {"name": "Motorolietemp."},
             "deepsleep":                {"name": "Slaapmodus"},
             "firmwareupginprogress":    {"name": "Firmware-update in uitvoering"},
-            "firmwareupgstatus":        {"name": "Firmware-update Status"},
-            "remotestartstatus":        {"name": "RC (❄|☀): Starten op afstand"},
             "zonelighting":             {"name": "Zoneverlichting"},
             "messages":                 {"name": "Berichten"},
-            "dieselsystemstatus":       {"name": "Dieselsysteem"},
             "exhaustfluidlevel":        {"name": "AdBlue-niveau"},
             "events":                   {"name": "Gebeurtenissen"},
             "metrics":                  {"name": "Metrieken"},
@@ -327,21 +498,15 @@
             "vehicles":                 {"name": "Voertuigen"},
             "soc":                      {"name": "Laadtoestand"},
             "evccstatus":               {"name": "EVCC-statuscode"},
-            "seatbelt":                 {"name": "Autogordels"},
-            "deviceconnectivity":       {"name": "Connectiviteit"},
             "yawrate":                  {"name": "Gierhoeksnelheid"},
             "acceleration":             {"name": "Versnelling"},
-            "brakepedalstatus":         {"name": "Rempedaal"},
             "braketorque":              {"name": "Remkoppel"},
             "acceleratorpedalposition": {"name": "Gaspedaalpositie"},
-            "parkingbrakestatus":       {"name": "Parkeerrem"},
             "torqueattransmission":     {"name": "Transmissiekoppel"},
-            "wheeltorquestatus":        {"name": "Wielkoppel"},
             "cabintemperature":         {"name": "Cabinetemperatuur"},
             "lastenergyconsumed":       {"name": "EV-energieverbruik (laatste rit)"},
             "energytransferlogentry":   {"name": "EV laatste laadsessie"},
-            "remotestartcountdown":     {"name": "RC (❄|☀): Resterende tijd"},
-            "doorlock":                 {"name": "Deurvergrendeling"}
+            "remotestartcountdown":     {"name": "RC (❄|☀): Resterende tijd"}
         },
         "select": {
             "zonelighting": {

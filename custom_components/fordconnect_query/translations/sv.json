@@ -2,7 +2,7 @@
     "selector": {
         "region": {
             "options": {
-                "aaa": "------ FORD-fordon ------",
+                "aaa": "------ FORD Vehicles ------",
                 "deu": "Tyskland",
                 "dnk": "Danmark",
                 "fra": "Frankrike",
@@ -23,7 +23,7 @@
                 "arg": "Argentina [kräver ett 'ford.com.ar/ford.com.br'-konto]",
                 "rest_of_europe": "Övriga europeiska länder",
                 "rest_of_world": "Resten av världen",
-                "zzz": "------ LINCOLN-fordon ------",
+                "zzz": "------ LINCOLN Vehicles ------",
                 "lincoln_usa": "USA"
             }
         },
@@ -119,7 +119,7 @@
             },
             "reauth_confirm": {
                 "title": "Återautentisering krävs",
-                "description": "Ditt tidigare token är ogiltigt – så du måste skapa ett nytt för kontot {username}:\r\rDetaljer finns i [installationsguiden]({repo}/blob/main/doc/OBTAINING_TOKEN.md)\r\rFölj dessa steg:\r1. Kopiera URL:en nedan eller klicka på följande länk (måste öppnas i en ny flik/fönster): [Starta auktoriseringsprocessen]({url})\r2. Öppna en webbläsare (med utvecklarverktygen aktiverade) och klistra in URL:en i det andra webbläsarfönstret\r3. Ange dina FordPass™/The Lincoln Way™-uppgifter (igen) och tryck på inloggningsknappen (låt dig inte luras av att spinnern fortsätter snurra – det är 'normalt')\r4. Håll utkik på fliken Network tills du ser begäran `?code=`\r5. Kopiera hela `Request-URL` från den begäran i webbläsarens utvecklarverktyg och klistra in i token-fältet nedan\r6. Klicka OK för att fortsätta\n\n> [!TIP]\n> JosephBlock has created a separate tool that supports you in the access-token-code-acquire-process, which makes the use of the browser developer tools obsolete. So if you don't mind installing a helper application on your local computer, you can get the tool from here: [{github_root}/JosephBlock/fordapp-handler]({github_root}/JosephBlock/fordapp-handler).",
+                "description": "Ditt tidigare token är ogiltigt – så du måste skapa ett nytt för kontot **{username}**:\r\rDetaljer finns i [installationsguiden]({repo}/blob/main/doc/OBTAINING_TOKEN.md)\r\rFölj dessa steg:\r1. Kopiera URL:en nedan eller klicka på följande länk (måste öppnas i en ny flik/fönster): [Starta auktoriseringsprocessen]({url})\r2. Öppna en webbläsare (med utvecklarverktygen aktiverade) och klistra in URL:en i det andra webbläsarfönstret\r3. Ange dina FordPass™/The Lincoln Way™-uppgifter (igen) och tryck på inloggningsknappen (låt dig inte luras av att spinnern fortsätter snurra – det är 'normalt')\r4. Håll utkik på fliken Network tills du ser begäran `?code=`\r5. Kopiera hela `Request-URL` från den begäran i webbläsarens utvecklarverktyg och klistra in i token-fältet nedan\r6. Klicka OK för att fortsätta\n\n> [!TIP]\n> JosephBlock has created a separate tool that supports you in the access-token-code-acquire-process, which makes the use of the browser developer tools obsolete. So if you don't mind installing a helper application on your local computer, you can get the tool from here: [{github_root}/JosephBlock/fordapp-handler]({github_root}/JosephBlock/fordapp-handler).",
                 "data": {
                     "url": "URL: kopiera in denna i din webbläsare",
                     "tokenstr": "Token Request-URL: klistra in hela `Request-URL` när inloggningen är klar i webbläsaren"
@@ -299,36 +299,207 @@
             "globaldcpowerlimit":   {"name": "Effektgräns (DC)"}
         },
         "sensor": {
+            "alarm":                    {"name": "Larmstatus",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "DISARMED":     "Disarmed",
+                    "PREARMED":     "Prearmed",
+                    "ARMED":        "Armed",
+                    "ACTIVATED":    "Activated",
+                    "UNRECOGNIZED": "Unrecognized"}
+            },
+            "dieselsystemstatus":       {"name": "Status: dieselsystem",
+                "state": {
+                    "UNKNOWN":              "Unknown",
+                    "NORMAL_OPERATION":     "normal operation",
+                    "OVERLOADED":           "overloaded",
+                    "CLEANING_IN_PROGRESS": "cleaning in progress",
+                    "AT_LIMIT":             "at limit",
+                    "OVER_LIMIT":           "over limit",
+                    "UNRECOGNIZED":         "Unrecognized"}
+            },
+            "doorlock":                 {"name": "Status: lås",
+                "state": {
+                    "LOCKED":       "locked",
+                    "PARTLY_LOCKED":"partly locked",
+                    "UNLOCKED":     "unlocked"
+                }
+            },
+            "doorstatus":               {"name": "Status: dörrar",
+                "state": {
+                    "Open":     "Open",
+                    "Closed":   "Closed",
+                    "Ajar":     "Ajar"}
+            },
+            "elvehcharging":            {"name": "EV-laddstatus",
+                "state": {
+                    "UNKNOWN":                  "Unknown",
+                    "NOT_PLUGGED_IN":           "not plugged in",
+                    "FAULT":                    "fault",
+                    "STATION_NOT_COMPATIBLE":   "station not compatible",
+                    "STATION_NOT_DETECTED":     "station not detected",
+                    "IN_PROGRESS":              "in progress",
+                    "SCHEDULED":                "scheduled",
+                    "PAUSED":                   "paused",
+                    "STOPPED":                  "stopped",
+                    "COMPLETED":                "completed",
+                    "DISCHARGING":              "discharging",
+                    "NOT_READY":                "not ready",
+                    "UNRECOGNIZED":             "Unrecognized"
+                }
+            },
+            "elvehplug":                {"name": "Laddkontakt",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "DISCONNECTED": "disconnected",
+                    "CONNECTED":    "connected",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "gearleverposition":        {"name": "Växelläge",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "PARK":         "Park",
+                    "REVERSE":      "Reverse",
+                    "NEUTRAL":      "Neutral",
+                    "DRIVE":        "Drive",
+                    "SPORT":        "Sport",
+                    "LOW":          "Low",
+                    "NOT_GEAR_1":   "not 1'st Gear",
+                    "NOT_GEAR_2":   "not 1'st Gear",
+                    "NOT_GEAR_3":   "not 3'rd Gear",
+                    "NOT_GEAR_4":   "not 4'rd Gear",
+                    "NOT_GEAR_5":   "not 5'rd Gear",
+                    "NOT_GEAR_6":   "not 6'rd Gear",
+                    "GEAR_1":       "1'st Gear",
+                    "GEAR_2":       "2'nd Gear",
+                    "GEAR_3":       "3'th Gear",
+                    "GEAR_4":       "4'th Gear",
+                    "GEAR_5":       "5'th Gear",
+                    "GEAR_6":       "6'th Gear",
+                    "GEAR_7":       "7'th Gear",
+                    "GEAR_8":       "8'th Gear",
+                    "GEAR_9":       "9'th Gear",
+                    "GEAR_10":      "10'th Gear",
+                    "GEAR_11":      "11'th Gear",
+                    "GEAR_12":      "12'th Gear",
+                    "GEAR_13":      "13'th Gear",
+                    "GEAR_14":      "14'th Gear",
+                    "GEAR_15":      "15'th Gear",
+                    "GEAR_16":      "16'th Gear",
+                    "GEAR_17":      "17'th Gear",
+                    "GEAR_18":      "18'th Gear",
+                    "GEAR_19":      "19'th Gear",
+                    "GEAR_20":      "20'th Gear",
+                    "GEAR_21":      "21'th Gear",
+                    "GEAR_22":      "22'th Gear",
+                    "GEAR_23":      "23'th Gear",
+                    "GEAR_24":      "24'th Gear",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "ignitionstatus":           {"name": "Status: tändning",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ACCESSORY":    "Accessory",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "parkingbrakestatus":       {"name": "Status: handbroms",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "tirepressure":             {"name": "Däcktryck",
+                "state": {
+                    "UNKNOWN":          "Unknown",
+                    "UNSUPPORTED":      "Unsupported",
+                    "NORMAL_OPERATION": "normal operation",
+                    "NOT_TRAINED":      "not trained",
+                    "SYSTEM_FAULT":     "system fault",
+                    "SENSOR_FAULT":     "sensor fault",
+                    "LOW_TIRE_PRESSURE":"low tire pressure",
+                    "UNRECOGNIZED":     "Unrecognized"
+                }
+            },
+            "windowposition":           {"name": "Fönsterstatus",
+                "state": {
+                    "Open":     "Open",
+                    "Half":     "half Open",
+                    "Closed":   "Closed"}
+            },
+            "deviceconnectivity":       {"name": "Anslutning",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "DISCONNECTED": "disconnected",
+                    "CONNECTED":    "connected",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "seatbelt":                 {"name": "Säkerhetsbältesstatus",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "BUCKLED":      "buckled",
+                    "UNBUCKLED":    "unbuckled",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "wheeltorquestatus":        {"name": "Status: hjulmoment",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "brakepedalstatus":         {"name": "Status: bromspedal",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "remotestartstatus":        {"name": "RC (❄|☀): Status fjärrstart",
+                "state": {
+                    "Active":   "Active",
+                    "Inactive": "Inactive"
+                }
+            },
+            "firmwareupgstatus":        {"name": "Programuppdatering Status",
+                "state": {
+                    "idle":         "idle",
+                    "downloading":  "downloading",
+                    "installing":   "installing",
+                    "installed":    "installed",
+                    "failed":       "failed"
+                }
+            },
+
             "odometer":                 {"name": "Mätarställning"},
             "fuel":                     {"name": "Bränsle"},
             "battery":                  {"name": "Batteri (12V)"},
             "oil":                      {"name": "Oljelivslängd"},
-            "tirepressure":             {"name": "Däcktryck"},
             "gps":                      {"name": "GPS JSON"},
-            "alarm":                    {"name": "Larmstatus"},
-            "ignitionstatus":           {"name": "Status: tändning"},
-            "doorstatus":               {"name": "Status: dörrar"},
-            "windowposition":           {"name": "Fönsterstatus"},
             "lastrefresh":              {"name": "Senast uppdaterad"},
             "elveh":                    {"name": "EV"},
-            "elvehplug":                {"name": "Laddkontakt"},
-            "elvehcharging":            {"name": "EV-laddstatus"},
             "elvehchargingpower":       {"name": "EV-laddeffekt"},
             "elvehrecuppower":          {"name": "EV-regenerativ"},
             "speed":                    {"name": "Hastighet"},
             "enginespeed":              {"name": "Varvtal"},
-            "gearleverposition":        {"name": "Växelläge"},
             "indicators":               {"name": "Varningslampor"},
             "coolanttemp":              {"name": "Temperatur: kylvätska"},
             "outsidetemp":              {"name": "Temperatur: utomhus"},
             "engineoiltemp":            {"name": "Temperatur: motorolja"},
             "deepsleep":                {"name": "Vilolage"},
             "firmwareupginprogress":    {"name": "Programuppdatering pågår"},
-            "firmwareupgstatus":        {"name": "Programuppdatering Status"},
-            "remotestartstatus":        {"name": "RC (❄|☀): Status fjärrstart"},
             "zonelighting":             {"name": "Zonbelysning"},
             "messages":                 {"name": "Meddelanden"},
-            "dieselsystemstatus":       {"name": "Status: dieselsystem"},
             "exhaustfluidlevel":        {"name": "AdBlue-nivå"},
             "events":                   {"name": "Händelser"},
             "metrics":                  {"name": "Mätvärden"},
@@ -336,21 +507,15 @@
             "vehicles":                 {"name": "Fordon"},
             "soc":                      {"name": "Batterinivå (EV)"},
             "evccstatus":               {"name": "EVCC-statuskod"},
-            "seatbelt":                 {"name": "Säkerhetsbältesstatus"},
-            "deviceconnectivity":       {"name": "Anslutning"},
             "yawrate":                  {"name": "Girhastighet"},
             "acceleration":             {"name": "Acceleration"},
-            "brakepedalstatus":         {"name": "Status: bromspedal"},
             "braketorque":              {"name": "Bromsmoment"},
             "acceleratorpedalposition": {"name": "Gaspedal-läge"},
-            "parkingbrakestatus":       {"name": "Status: handbroms"},
             "torqueattransmission":     {"name": "Vridmoment vid växellåda"},
-            "wheeltorquestatus":        {"name": "Status: hjulmoment"},
             "cabintemperature":         {"name": "Kupétemperatur"},
             "lastenergyconsumed":       {"name": "EV-energiförbrukning (senaste resa)"},
             "energytransferlogentry":   {"name": "EV-senaste laddning"},
             "remotestartcountdown":     {"name": "RC (❄|☀): Återstående tid"},
-            "doorlock":                 {"name": "Status: lås"},
 
             "departureschedules":       {"name": "Nästa schemalagda avgång"}
         },

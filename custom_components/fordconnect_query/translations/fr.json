@@ -2,7 +2,7 @@
     "selector": {
         "region": {
             "options": {
-                "aaa": "------ VÉHICULES FORD ------",
+                "aaa": "------ FORD Vehicles ------",
                 "deu": "Allemagne",
                 "dnk": "Danemark",
                 "fra": "France",
@@ -23,7 +23,7 @@
                 "arg": "Argentine [nécessite un compte 'ford.com.ar/ford.com.br']",
                 "rest_of_europe": "Autres pays européens",
                 "rest_of_world": "Reste du monde",
-                "zzz": "------ VÉHICULES LINCOLN ------",
+                "zzz": "------ LINCOLN Vehicles ------",
                 "lincoln_usa": "États-Unis d'Amérique"
             }
         },
@@ -119,7 +119,7 @@
             },
             "reauth_confirm": {
                 "title": "Ré-autorisation requise",
-                "description": "Votre jeton précédent est invalide - vous devez en fournir un nouveau pour votre compte {username} :\r\rLes détails se trouvent dans le [guide de configuration]({repo}/blob/main/doc/OBTAINING_TOKEN.md)\r\rVeuillez suivre les étapes :\r1. Copiez l'URL ci-dessous ou cliquez sur le lien suivant (doit être ouvert dans un nouvel onglet/fenêtre) : [Commencer la procédure d'autorisation]({url})\r2. Ouvrez un navigateur (avec les outils de développement activés) et collez l'URL copiée dans ce second navigateur\r3. Saisissez vos identifiants FordPass™/The Lincoln Way™ (à nouveau) et appuyez sur le bouton de connexion (ne vous laissez pas tromper par le spinner qui tourne indéfiniment - c'est normal)\r4. Surveillez l'onglet Réseau jusqu'à voir la requête contenant `?code=`\r5. Copiez l'URL complète de la requête depuis les outils de développement du navigateur et collez-la dans le champ Jeton ci-dessous\r6. Cliquez sur OK pour continuer\n\n> [!TIP]\n> JosephBlock has created a separate tool that supports you in the access-token-code-acquire-process, which makes the use of the browser developer tools obsolete. So if you don't mind installing a helper application on your local computer, you can get the tool from here: [{github_root}/JosephBlock/fordapp-handler]({github_root}/JosephBlock/fordapp-handler).",
+                "description": "Votre jeton précédent est invalide - vous devez en fournir un nouveau pour votre compte **{username}** :\r\rLes détails se trouvent dans le [guide de configuration]({repo}/blob/main/doc/OBTAINING_TOKEN.md)\r\rVeuillez suivre les étapes :\r1. Copiez l'URL ci-dessous ou cliquez sur le lien suivant (doit être ouvert dans un nouvel onglet/fenêtre) : [Commencer la procédure d'autorisation]({url})\r2. Ouvrez un navigateur (avec les outils de développement activés) et collez l'URL copiée dans ce second navigateur\r3. Saisissez vos identifiants FordPass™/The Lincoln Way™ (à nouveau) et appuyez sur le bouton de connexion (ne vous laissez pas tromper par le spinner qui tourne indéfiniment - c'est normal)\r4. Surveillez l'onglet Réseau jusqu'à voir la requête contenant `?code=`\r5. Copiez l'URL complète de la requête depuis les outils de développement du navigateur et collez-la dans le champ Jeton ci-dessous\r6. Cliquez sur OK pour continuer\n\n> [!TIP]\n> JosephBlock has created a separate tool that supports you in the access-token-code-acquire-process, which makes the use of the browser developer tools obsolete. So if you don't mind installing a helper application on your local computer, you can get the tool from here: [{github_root}/JosephBlock/fordapp-handler]({github_root}/JosephBlock/fordapp-handler).",
                 "data": {
                     "url": "URL: copiez-la dans votre navigateur",
                     "tokenstr": "URL de la requête de jeton: après la fin du processus de connexion dans le navigateur, collez l'URL complète de la requête"
@@ -296,37 +296,208 @@
             "globaldcpowerlimit":   {"name": "Limite de puissance DC"}
         },
         "sensor": {
+            "alarm":                    {"name": "Statut de l'alarme",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "DISARMED":     "Disarmed",
+                    "PREARMED":     "Prearmed",
+                    "ARMED":        "Armed",
+                    "ACTIVATED":    "Activated",
+                    "UNRECOGNIZED": "Unrecognized"}
+            },
+            "dieselsystemstatus":       {"name": "Statut du système diesel",
+                "state": {
+                    "UNKNOWN":              "Unknown",
+                    "NORMAL_OPERATION":     "normal operation",
+                    "OVERLOADED":           "overloaded",
+                    "CLEANING_IN_PROGRESS": "cleaning in progress",
+                    "AT_LIMIT":             "at limit",
+                    "OVER_LIMIT":           "over limit",
+                    "UNRECOGNIZED":         "Unrecognized"}
+            },
+            "doorlock":                 {"name": "Fermeture des portes",
+                "state": {
+                    "LOCKED":       "locked",
+                    "PARTLY_LOCKED":"partly locked",
+                    "UNLOCKED":     "unlocked"
+                }
+            },
+            "doorstatus":               {"name": "Statut des portes",
+                "state": {
+                    "Open":     "Open",
+                    "Closed":   "Closed",
+                    "Ajar":     "Ajar"}
+            },
+            "elvehcharging":            {"name": "État de charge VE",
+                "state": {
+                    "UNKNOWN":                  "Unknown",
+                    "NOT_PLUGGED_IN":           "not plugged in",
+                    "FAULT":                    "fault",
+                    "STATION_NOT_COMPATIBLE":   "station not compatible",
+                    "STATION_NOT_DETECTED":     "station not detected",
+                    "IN_PROGRESS":              "in progress",
+                    "SCHEDULED":                "scheduled",
+                    "PAUSED":                   "paused",
+                    "STOPPED":                  "stopped",
+                    "COMPLETED":                "completed",
+                    "DISCHARGING":              "discharging",
+                    "NOT_READY":                "not ready",
+                    "UNRECOGNIZED":             "Unrecognized"
+                }
+            },
+            "elvehplug":                {"name": "Prise VE",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "DISCONNECTED": "disconnected",
+                    "CONNECTED":    "connected",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "gearleverposition":        {"name": "Position du levier de vitesse",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "PARK":         "Park",
+                    "REVERSE":      "Reverse",
+                    "NEUTRAL":      "Neutral",
+                    "DRIVE":        "Drive",
+                    "SPORT":        "Sport",
+                    "LOW":          "Low",
+                    "NOT_GEAR_1":   "not 1'st Gear",
+                    "NOT_GEAR_2":   "not 1'st Gear",
+                    "NOT_GEAR_3":   "not 3'rd Gear",
+                    "NOT_GEAR_4":   "not 4'rd Gear",
+                    "NOT_GEAR_5":   "not 5'rd Gear",
+                    "NOT_GEAR_6":   "not 6'rd Gear",
+                    "GEAR_1":       "1'st Gear",
+                    "GEAR_2":       "2'nd Gear",
+                    "GEAR_3":       "3'th Gear",
+                    "GEAR_4":       "4'th Gear",
+                    "GEAR_5":       "5'th Gear",
+                    "GEAR_6":       "6'th Gear",
+                    "GEAR_7":       "7'th Gear",
+                    "GEAR_8":       "8'th Gear",
+                    "GEAR_9":       "9'th Gear",
+                    "GEAR_10":      "10'th Gear",
+                    "GEAR_11":      "11'th Gear",
+                    "GEAR_12":      "12'th Gear",
+                    "GEAR_13":      "13'th Gear",
+                    "GEAR_14":      "14'th Gear",
+                    "GEAR_15":      "15'th Gear",
+                    "GEAR_16":      "16'th Gear",
+                    "GEAR_17":      "17'th Gear",
+                    "GEAR_18":      "18'th Gear",
+                    "GEAR_19":      "19'th Gear",
+                    "GEAR_20":      "20'th Gear",
+                    "GEAR_21":      "21'th Gear",
+                    "GEAR_22":      "22'th Gear",
+                    "GEAR_23":      "23'th Gear",
+                    "GEAR_24":      "24'th Gear",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "ignitionstatus":           {"name": "Statut de l'allumage",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ACCESSORY":    "Accessory",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "parkingbrakestatus":       {"name": "Statut du frein de stationnement",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "tirepressure":             {"name": "Pression des pneus",
+                "state": {
+                    "UNKNOWN":          "Unknown",
+                    "UNSUPPORTED":      "Unsupported",
+                    "NORMAL_OPERATION": "normal operation",
+                    "NOT_TRAINED":      "not trained",
+                    "SYSTEM_FAULT":     "system fault",
+                    "SENSOR_FAULT":     "sensor fault",
+                    "LOW_TIRE_PRESSURE":"low tire pressure",
+                    "UNRECOGNIZED":     "Unrecognized"
+                }
+            },
+            "windowposition":           {"name": "Position des vitres",
+                "state": {
+                    "Open":     "Open",
+                    "Half":     "half Open",
+                    "Closed":   "Closed"}
+            },
+            "deviceconnectivity":       {"name": "Connectivité",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "DISCONNECTED": "disconnected",
+                    "CONNECTED":    "connected",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "seatbelt":                 {"name": "Statut de la ceinture",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "BUCKLED":      "buckled",
+                    "UNBUCKLED":    "unbuckled",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "wheeltorquestatus":        {"name": "Statut du couple roue",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "brakepedalstatus":         {"name": "Statut de la pédale de frein",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "OFF":          "off",
+                    "ON":           "on",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "remotestartstatus":        {"name": "RC (❄|☀): Statut démarrage à distance",
+                "state": {
+                    "Active":   "Active",
+                    "Inactive": "Inactive"
+                }
+            },
+            "firmwareupgstatus":        {"name": "Mise à jour du firmware Statut",
+                "state": {
+                    "idle":         "idle",
+                    "downloading":  "downloading",
+                    "installing":   "installing",
+                    "installed":    "installed",
+                    "failed":       "failed"
+                }
+            },
+
             "odometer":                 {"name": "Odomètre"},
             "fuel":                     {"name": "Carburant"},
             "fuelrange":                {"name": "Autonomie carburant"},
             "battery":                  {"name": "Batterie (12V)"},
             "oil":                      {"name": "Durée de vie de l'huile"},
-            "tirepressure":             {"name": "Pression des pneus"},
             "gps":                      {"name": "GPS JSON"},
-            "alarm":                    {"name": "Statut de l'alarme"},
-            "ignitionstatus":           {"name": "Statut de l'allumage"},
-            "doorstatus":               {"name": "Statut des portes"},
-            "windowposition":           {"name": "Position des vitres"},
             "lastrefresh":              {"name": "Dernière actualisation"},
             "elveh":                    {"name": "Véhicule électrique"},
-            "elvehplug":                {"name": "Prise VE"},
-            "elvehcharging":            {"name": "État de charge VE"},
             "elvehchargingpower":       {"name": "Charge VE"},
             "elvehrecuppower":          {"name": "Récupération VE"},
             "speed":                    {"name": "Vitesse"},
             "enginespeed":              {"name": "Régime moteur"},
-            "gearleverposition":        {"name": "Position du levier de vitesse"},
             "indicators":               {"name": "Clignotants"},
             "coolanttemp":              {"name": "Température du liquide de refroidissement"},
             "outsidetemp":              {"name": "Température extérieure"},
             "engineoiltemp":            {"name": "Température de l'huile moteur"},
             "deepsleep":                {"name": "Mode veille"},
             "firmwareupginprogress":    {"name": "Mise à jour du firmware en cours"},
-            "firmwareupgstatus":        {"name": "Mise à jour du firmware Statut"},
-            "remotestartstatus":        {"name": "RC (❄|☀): Statut démarrage à distance"},
             "zonelighting":             {"name": "Éclairage zonal"},
             "messages":                 {"name": "Messages"},
-            "dieselsystemstatus":       {"name": "Statut du système diesel"},
             "exhaustfluidlevel":        {"name": "Niveau AdBlue"},
             "events":                   {"name": "Événements"},
             "metrics":                  {"name": "Mesures"},
@@ -334,21 +505,15 @@
             "vehicles":                 {"name": "Véhicules"},
             "soc":                      {"name": "État de charge"},
             "evccstatus":               {"name": "Code statut EVCC"},
-            "seatbelt":                 {"name": "Statut de la ceinture"},
-            "deviceconnectivity":       {"name": "Connectivité"},
             "yawrate":                  {"name": "Taux de lacet"},
             "acceleration":             {"name": "Accélération"},
-            "brakepedalstatus":         {"name": "Statut de la pédale de frein"},
             "braketorque":              {"name": "Couple de frein"},
             "acceleratorpedalposition": {"name": "Position de la pédale d'accélérateur"},
-            "parkingbrakestatus":       {"name": "Statut du frein de stationnement"},
             "torqueattransmission":     {"name": "Couple à la transmission"},
-            "wheeltorquestatus":        {"name": "Statut du couple roue"},
             "cabintemperature":         {"name": "Température de l'habitacle"},
             "lastenergyconsumed":       {"name": "Consommation d'énergie VE (dernier trajet)"},
             "energytransferlogentry":   {"name": "Dernière session de charge VE"},
-            "remotestartcountdown":     {"name": "RC (❄|☀): Temps restant"},
-            "doorlock":                 {"name": "Fermeture des portes"}
+            "remotestartcountdown":     {"name": "RC (❄|☀): Temps restant"}
         },
         "select": {
             "zonelighting": {

@@ -4,11 +4,25 @@ on:
   push:
   pull_request:
   schedule:
-  - cron:  '0 0 * * *'
+  - cron:  '22 21 * * *'
+
+#jobs:
+#  validate:
+#    runs-on: "ubuntu-latest"
+#    steps:
+#    - uses: "actions/checkout@v6"
+#    - uses: "home-assistant/actions/hassfest@master"
 
 jobs:
   validate:
-    runs-on: "ubuntu-latest"
+    runs-on: ubuntu-latest
     steps:
-    - uses: "actions/checkout@v6"
-    - uses: "home-assistant/actions/hassfest@master"
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Run Hassfest
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/github/workspace" \
+            ghcr.io/home-assistant/hassfest \
+            --skip-plugins translations

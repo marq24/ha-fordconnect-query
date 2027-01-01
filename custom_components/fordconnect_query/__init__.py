@@ -277,7 +277,9 @@ class FordConQDataCoordinator(DataUpdateCoordinator):
         # self._supports_HAF = None
         feature_tags = {
             "GUARD_MODE": [Tag.GUARD_MODE],
-            "REMOTE_LOCK": [Tag.DOOR_LOCK, Tag.DOOR_UNLOCK],
+            "REMOTE_LOCK": [
+                Tag.DOOR_LOCK,
+                Tag.DOOR_UNLOCK],
             "REMOTE_START": [
                 Tag.REMOTE_START_STATUS,
                 Tag.REMOTE_START_COUNTDOWN,
@@ -438,8 +440,8 @@ class FordConQDataCoordinator(DataUpdateCoordinator):
                 self._supports_HAF = False
                 self._supports_PRO_POWER = False
                 self._supports_GUARD_MODE = False
-                self._supports_REMOTE_LOCK = False
-                self._supports_REMOTE_START = False
+                self._supports_REMOTE_LOCK = True
+                self._supports_REMOTE_START = True
                 self._supports_TRAILER_LIGHT_CHECK = False
 
         else:
